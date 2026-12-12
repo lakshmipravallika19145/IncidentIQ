@@ -26,8 +26,8 @@ public static partial class Redactor
     public static string Redact(string input)
     {
         if (string.IsNullOrEmpty(input)) return input;
-        var s = KeyValue().Replace(input, "$1$2[REDACTED]");
-        s = Bearer().Replace(s, "Bearer [REDACTED]");
+        var s = Bearer().Replace(input, "[REDACTED]");
+        s = KeyValue().Replace(s, "$1$2[REDACTED]");
         s = Jwt().Replace(s, "[REDACTED_JWT]");
         s = ConnectionPassword().Replace(s, "$1=[REDACTED]");
         s = IncidentIqKey().Replace(s, "[REDACTED_API_KEY]");

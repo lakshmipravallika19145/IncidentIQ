@@ -10,6 +10,7 @@ namespace IncidentIQ.Controllers;
 [Produces("application/json")]
 public abstract class ApiBase(ProjectAccess access) : ControllerBase
 {
+    protected ProjectAccess Access { get; } = access;
     protected string UserId => User.GetUserId();
     protected string UserName => User.FindFirst("name")?.Value ?? User.FindFirst("email")?.Value ?? "A user";
 
@@ -19,7 +20,7 @@ public abstract class ApiBase(ProjectAccess access) : ControllerBase
     /// </summary>
     protected async Task<ActionResult?> RequireAsync(Guid projectId, ProjectRole min, CancellationToken ct)
     {
-        var role = await access.GetRoleAsync(projectId, User, ct);
+        var role = await Access.GetRoleAsync(projectId, User, ct);
         if (role is null) return NotFound(new ProblemDetails { Title = "Project not found." });
         if (role < min) return StatusCode(StatusCodes.Status403Forbidden, new ProblemDetails { Title = "Your role does not allow this action." });
         return null;

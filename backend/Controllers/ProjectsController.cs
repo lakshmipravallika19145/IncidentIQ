@@ -51,7 +51,7 @@ public class ProjectsController(AppDbContext db, ProjectAccess access, ApiKeySer
     public async Task<ActionResult<ProjectDto>> Get(Guid projectId, CancellationToken ct)
     {
         if (await RequireAsync(projectId, ProjectRole.Viewer, ct) is { } denied) return denied;
-        var role = await access.GetRoleAsync(projectId, User, ct) ?? ProjectRole.Viewer;
+        var role = await Access.GetRoleAsync(projectId, User, ct) ?? ProjectRole.Viewer;
         var p = await db.Projects.AsNoTracking().FirstAsync(x => x.Id == projectId, ct);
         return new ProjectDto(p.Id, p.Name, p.Description, p.RetentionDays, p.CreatedAt, role.ToString(),
             await db.Services.CountAsync(s => s.ProjectId == projectId, ct),
